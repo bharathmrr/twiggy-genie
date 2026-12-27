@@ -122,7 +122,7 @@ question when it could have acted, or picked a dish that matched the price but m
 
 ## Deploy on Vercel
 
-1. Import the repo at vercel.com/new. No build settings needed, `vercel.json` routes everything to `api/index.py`.
+1. Import the repo at vercel.com/new. No build settings needed, Vercel finds the FastAPI app in `index.py`.
 2. Storage tab → add a free **Neon Postgres** database. It sets `DATABASE_URL` for you. Without it the app uses
    SQLite in `/tmp`, which resets on every cold start.
 3. Settings → Environment Variables: add `GROQ_API_KEY`, and `PUBLIC_BASE_URL` set to your production URL,
