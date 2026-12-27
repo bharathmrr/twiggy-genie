@@ -50,7 +50,15 @@ _DEFAULTS = {
 }
 _base, _model, _keyvar = _DEFAULTS.get(LLM_PROVIDER, _DEFAULTS["groq"])
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", _base)
+LLM_MODEL_PINNED = bool(os.getenv("LLM_MODEL"))
 LLM_MODEL = os.getenv("LLM_MODEL", _model)
+# If the default model is not on the account, Genie picks the first of these that the key can use.
+LLM_MODEL_PREFERENCES = {
+    "groq": ["openai/gpt-oss-120b", "moonshotai/kimi-k2-instruct-0905", "moonshotai/kimi-k2-instruct",
+             "llama-3.3-70b-versatile", "meta-llama/llama-4-maverick-17b-128e-instruct",
+             "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b", "openai/gpt-oss-20b",
+             "llama-3.1-8b-instant"],
+}.get(LLM_PROVIDER, [])
 LLM_API_KEY = os.getenv("LLM_API_KEY") or os.getenv(_keyvar, "")
 # USD per 1M tokens, used only to estimate cost in evals. Override per model.
 _PRICES = {"groq": (0.59, 0.79), "gemini": (0.30, 2.50), "openrouter": (0.15, 0.60), "openai": (0.15, 0.60)}

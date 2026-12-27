@@ -189,8 +189,30 @@ class Genie:
                     yield {"type": "text", "delta": "\n(I stopped after too many steps. Could you rephrase?)"}
         yield {"type": "done", "latency_s": round(time.time() - t0, 2), "stats": dict(conv.stats)}
 
+    _resolved: dict = {}
+
+    async def _resolve_model(self):
+        """Use the configured model if the key can, else the best available tool-calling model."""
+        if config.LLM_MODEL_PINNED or not config.LLM_MODEL_PREFERENCES:
+            return
+        if self.model in Genie._resolved:
+            self.model = Genie._resolved[self.model]
+            return
+        wanted = self.model
+        try:
+            ids = {m.id for m in (await self.llm.models.list()).data}
+        except Exception:
+            return
+        if wanted not in ids:
+            for m in config.LLM_MODEL_PREFERENCES:
+                if m in ids:
+                    self.model = m
+                    break
+        Genie._resolved[wanted] = self.model
+
     async def _llm_step(self, messages: list[dict], tools: list[dict]):
         """One streamed LLM call. Yields ("delta", text) while streaming, then ("final", (text, tool_calls, usage))."""
+        await self._resolve_model()
         stream = await self.llm.chat.completions.create(
             model=self.model, messages=messages, tools=tools, tool_choice="auto", temperature=0.2,
             stream=True, stream_options={"include_usage": True})

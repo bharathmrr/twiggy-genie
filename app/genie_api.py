@@ -63,3 +63,11 @@ async def chat(body: ChatIn, request: Request, user: User = Depends(current_user
 async def reset(body: ChatIn, user: User = Depends(current_user)):
     _conversations.pop(f"{user.id}:{body.conversation_id}", None)
     return {"ok": True}
+
+
+@router.get("/model")
+async def genie_model():
+    """Which LLM Genie is using. Never returns the key."""
+    g = Genie()
+    await g._resolve_model()
+    return {"provider": config.LLM_PROVIDER, "model": g.model, "has_key": bool(config.LLM_API_KEY)}
