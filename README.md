@@ -9,6 +9,8 @@ A food-ordering backend, a remote MCP server, and **Genie**, an AI agent that or
 * **Genie** at `/`: a web chat agent that uses the same MCP server. It streams its replies, shows every tool call,
   keeps a live cart, previews before ordering and tracks the order live.
 
+**Live demo:** https://twiggy-genie-navy-ten.vercel.app  ·  MCP endpoint: `https://twiggy-genie-navy-ten.vercel.app/mcp`
+
 Architecture, guardrails and design choices: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Run it locally
@@ -27,7 +29,7 @@ uvicorn app.main:app --reload --port 8000
 Open http://localhost:8000, sign up, and chat. Try:
 "Something spicy under ₹300 in 30 minutes, I'm vegetarian", then "make it two", then "yes".
 
-Genie uses Groq with `llama-3.3-70b-versatile` by default. Any OpenAI-compatible model works: set `LLM_PROVIDER` to `groq`, `gemini`, `openrouter` or `openai` with its key.
+Genie uses Groq. It checks which models the key can use and picks the best tool-calling one, `openai/gpt-oss-120b` on the live demo; set `LLM_MODEL` to pin one. Any OpenAI-compatible model works: set `LLM_PROVIDER` to `groq`, `gemini`, `openrouter` or `openai` with its key.
 
 ## Get a test token
 
@@ -57,7 +59,7 @@ Transport: Streamable HTTP. URL: `http://localhost:8000/mcp`. Header: `Authoriza
   "mcpServers": {
     "twiggy": {
       "command": "npx",
-      "args": ["mcp-remote", "https://YOUR-DEPLOY-URL/mcp", "--header", "Authorization: Bearer tw_..."]
+      "args": ["mcp-remote", "https://twiggy-genie-navy-ten.vercel.app/mcp", "--header", "Authorization: Bearer tw_..."]
     }
   }
 }
@@ -66,7 +68,7 @@ Transport: Streamable HTTP. URL: `http://localhost:8000/mcp`. Header: `Authoriza
 **Cursor** (`~/.cursor/mcp.json`):
 
 ```json
-{ "mcpServers": { "twiggy": { "url": "https://YOUR-DEPLOY-URL/mcp",
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-navy-ten.vercel.app/mcp",
                                "headers": { "Authorization": "Bearer tw_..." } } } }
 ```
 
