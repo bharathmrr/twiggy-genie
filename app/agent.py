@@ -196,8 +196,13 @@ class Genie:
             stream=True, stream_options={"include_usage": True})
         text, calls, usage = "", {}, (0, 0)
         async for chunk in stream:
-            if getattr(chunk, "usage", None):
-                usage = (chunk.usage.prompt_tokens or 0, chunk.usage.completion_tokens or 0)
+            u = getattr(chunk, "usage", None) or getattr(getattr(chunk, "x_groq", None), "usage", None)
+            if u is None and isinstance(getattr(chunk, "model_extra", None), dict):
+                u = (chunk.model_extra.get("x_groq") or {}).get("usage")
+            if isinstance(u, dict):
+                usage = (u.get("prompt_tokens") or 0, u.get("completion_tokens") or 0)
+            elif u is not None:
+                usage = (u.prompt_tokens or 0, u.completion_tokens or 0)
             if not chunk.choices:
                 continue
             delta = chunk.choices[0].delta

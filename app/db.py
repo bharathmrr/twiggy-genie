@@ -5,7 +5,11 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from . import config
 
-_kwargs = {"check_same_thread": False} if config.DATABASE_URL.startswith("sqlite") else {}
+if config.DATABASE_URL.startswith("sqlite"):
+    _kwargs = {"check_same_thread": False}
+else:
+    # Neon's pooler runs PgBouncer; turning off server-side prepared statements keeps psycopg safe behind it.
+    _kwargs = {"prepare_threshold": None}
 engine = create_engine(config.DATABASE_URL, connect_args=_kwargs, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 

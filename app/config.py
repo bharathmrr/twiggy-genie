@@ -41,17 +41,19 @@ SIM_STAGE_SECONDS = {
 }
 
 # LLM for the Genie agent. Any OpenAI-compatible endpoint works.
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini")
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")
 _DEFAULTS = {
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/", "gemini-2.5-flash", "GEMINI_API_KEY"),
     "groq": ("https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", "GROQ_API_KEY"),
     "openrouter": ("https://openrouter.ai/api/v1", "openai/gpt-4o-mini", "OPENROUTER_API_KEY"),
     "openai": ("https://api.openai.com/v1", "gpt-4o-mini", "OPENAI_API_KEY"),
 }
-_base, _model, _keyvar = _DEFAULTS.get(LLM_PROVIDER, _DEFAULTS["gemini"])
+_base, _model, _keyvar = _DEFAULTS.get(LLM_PROVIDER, _DEFAULTS["groq"])
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", _base)
 LLM_MODEL = os.getenv("LLM_MODEL", _model)
 LLM_API_KEY = os.getenv("LLM_API_KEY") or os.getenv(_keyvar, "")
 # USD per 1M tokens, used only to estimate cost in evals. Override per model.
-LLM_PRICE_IN = float(os.getenv("LLM_PRICE_IN_PER_M", "0.30"))
-LLM_PRICE_OUT = float(os.getenv("LLM_PRICE_OUT_PER_M", "2.50"))
+_PRICES = {"groq": (0.59, 0.79), "gemini": (0.30, 2.50), "openrouter": (0.15, 0.60), "openai": (0.15, 0.60)}
+_pin, _pout = _PRICES.get(LLM_PROVIDER, (0.59, 0.79))
+LLM_PRICE_IN = float(os.getenv("LLM_PRICE_IN_PER_M", _pin))
+LLM_PRICE_OUT = float(os.getenv("LLM_PRICE_OUT_PER_M", _pout))

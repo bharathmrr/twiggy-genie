@@ -42,7 +42,7 @@ async def chat(body: ChatIn, request: Request, user: User = Depends(current_user
     async def gen():
         yield f"event: meta\ndata: {json.dumps({'conversation_id': cid})}\n\n"
         if not config.LLM_API_KEY:
-            msg = ("Genie has no LLM key. Set GEMINI_API_KEY, or LLM_PROVIDER plus its key, and restart the server. "
+            msg = ("Genie has no LLM key. Set GROQ_API_KEY, or LLM_PROVIDER plus its key, and restart the server. "
                    "The MCP tools and the cart still work without it.")
             yield f"data: {json.dumps({'type': 'error', 'message': msg})}\n\n"
             yield f"data: {json.dumps({'type': 'done'})}\n\n"

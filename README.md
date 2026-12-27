@@ -16,7 +16,7 @@ Architecture, guardrails and design choices: [ARCHITECTURE.md](ARCHITECTURE.md).
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env                                     # add your GEMINI_API_KEY (free at aistudio.google.com)
+cp .env.example .env                                     # add your GROQ_API_KEY (free at console.groq.com)
 
 # put the dataset in data/twiggy_genie_v1 (unzip twiggy_genie_v1.zip there), then
 python -m app.seed data/twiggy_genie_v1                  # without it, the server seeds the small sample data
@@ -27,7 +27,7 @@ uvicorn app.main:app --reload --port 8000
 Open http://localhost:8000, sign up, and chat. Try:
 "Something spicy under ₹300 in 30 minutes, I'm vegetarian", then "make it two", then "yes".
 
-Any OpenAI-compatible model works: set `LLM_PROVIDER` to `gemini`, `groq`, `openrouter` or `openai` with its key.
+Genie uses Groq with `llama-3.3-70b-versatile` by default. Any OpenAI-compatible model works: set `LLM_PROVIDER` to `groq`, `gemini`, `openrouter` or `openai` with its key.
 
 ## Get a test token
 
@@ -125,7 +125,7 @@ question when it could have acted, or picked a dish that matched the price but m
 1. Import the repo at vercel.com/new. No build settings needed, `vercel.json` routes everything to `api/index.py`.
 2. Storage tab → add a free **Neon Postgres** database. It sets `DATABASE_URL` for you. Without it the app uses
    SQLite in `/tmp`, which resets on every cold start.
-3. Settings → Environment Variables: add `GEMINI_API_KEY`, and `PUBLIC_BASE_URL` set to your production URL,
+3. Settings → Environment Variables: add `GROQ_API_KEY`, and `PUBLIC_BASE_URL` set to your production URL,
    e.g. `https://twiggy-genie.vercel.app`. Redeploy.
 4. Settings → Deployment Protection: turn off Vercel Authentication, so MCP clients and Genie can reach `/mcp`.
 
