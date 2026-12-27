@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+twiggy.db
+.pytest_cache/
+evals/results.json

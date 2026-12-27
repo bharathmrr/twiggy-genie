@@ -1,0 +1,4 @@
+.env
+twiggy.db
+tests
+__pycache__

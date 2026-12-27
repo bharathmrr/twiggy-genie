@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">T</span> Twiggy <b>Genie</b></div>
+  <div id="who"></div>
+</header>
+
+<section id="auth" class="card hidden">
+  <h2>Sign in to Twiggy</h2>
+  <div class="tabs"><button data-tab="login" class="on">Log in</button><button data-tab="signup">Sign up</button></div>
+  <form id="authForm">
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Password, 6+ characters" required minlength="6">
+    <div class="signup-only">
+      <input name="name" placeholder="Name">
+      <input name="address" placeholder="Delivery address">
+      <select name="city" id="citySel"></select>
+      <select name="diet">
+        <option value="veg">Vegetarian</option><option value="jain">Jain</option>
+        <option value="eggetarian">Eggetarian</option><option value="nonveg" selected>Non-vegetarian</option>
+      </select>
+      <input name="allergens" placeholder="Allergens, comma separated: peanut, dairy">
+      <input name="budget" type="number" placeholder="Default budget ₹" value="500">
+    </div>
+    <button type="submit" class="primary">Continue</button>
+    <p id="authErr" class="err"></p>
+  </form>
+</section>
+
+<main id="app" class="hidden">
+  <section class="chat">
+    <div id="log"></div>
+    <div class="suggest">
+      <button>Something spicy under ₹300 in 30 minutes, I'm vegetarian</button>
+      <button>My usual</button>
+      <button>Make it two</button>
+      <button>Track my order</button>
+    </div>
+    <form id="chatForm">
+      <input id="msg" placeholder="Ask Genie, e.g. paneer biryani under ₹250" autocomplete="off">
+      <button id="mic" type="button" title="Speak">🎤</button>
+      <button class="primary">Send</button>
+    </form>
+  </section>
+  <aside>
+    <div class="card" id="cartCard"><h3>Cart</h3><div id="cart">Empty</div></div>
+    <div class="card" id="orderCard"><h3>Order</h3><div id="order">No active order</div></div>
+    <div class="card" id="profileCard"><h3>Profile</h3><div id="profile"></div></div>
+  </aside>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
