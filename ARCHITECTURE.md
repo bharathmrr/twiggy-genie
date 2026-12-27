@@ -31,10 +31,18 @@ enforced in one surface and forgotten in the other.
 
 ## Data model
 
-`users` (diet, allergens, budget, city, address, coordinates) → `api_tokens` (opaque bearer tokens) →
-`cart_items` (one user, one restaurant at a time) → `confirmations` (preview snapshots) → `orders`.
-Restaurants and dishes are seeded from the dataset. Every query that reads or writes a cart, confirmation or order
-filters on the acting user's id, which comes from the token, never from tool input.
+| Table | Key columns | Notes |
+|---|---|---|
+| `users` | id, email, password_hash, name, address, city, lat, lng, diet, allergens, budget, is_eval | PBKDF2 password hashes. Eval users come from `/api/eval/token` |
+| `api_tokens` | token, user_id, created_at | Opaque bearer tokens, used for both the REST API and `/mcp` |
+| `restaurants` | id, name, city, area, cuisines, lat, lng, rating, is_open, opens_at, closes_at, description | Seeded from the dataset. Description is untrusted text |
+| `dishes` | id, restaurant_id, name, cuisine, diet_type, jain_friendly, spice_level, allergens, price, prep_time_min, rating, available | diet_type is veg, egg or nonveg |
+| `cart_items` | user_id, dish_id, quantity | One cart per user, one restaurant per cart |
+| `confirmations` | id, user_id, cart_fingerprint, snapshot, total, needs_reconfirm, expires_at, used | Created by `preview_order`, consumed once by `place_order` |
+| `orders` | id, user_id, restaurant_id, items, subtotal, delivery_fee, total, eta_min, address, placed_at, cancelled_at | Items are a frozen copy, so later menu changes never alter a past order |
+
+Every query that reads or writes a cart, confirmation or order filters on the acting user's id, which comes from
+the token, never from tool input.
 
 ## Delivery ETA
 
@@ -94,3 +102,24 @@ judgement call: it is always preview, then wait for yes.
 user (answers one clarifying question, says yes to the preview, confirms again when asked), and then checks the
 resulting order against the expected outcome and the user's constraints by looking up each dish's facts through the
 API. It reports task success, constraint violations, average tool calls, latency and estimated cost.
+
+## Trade-offs
+
+| Choice | Why | What it costs |
+|---|---|---|
+| One FastAPI process for API, MCP and Genie | One deploy, one auth system, the rules live in one `services.py` | They cannot scale apart. Fine at this size |
+| Status derived from timestamps, not a worker | Nothing to crash, works on serverless, tests can jump in time | Stage times are fixed; no random delays or rider assignment |
+| Stateless Streamable HTTP for MCP | Works on Vercel, where each request can hit a fresh instance | No server-initiated notifications over MCP. Live tracking uses SSE on the web app instead |
+| Guardrails in the service layer, plus a gate in Genie | A wrong model output cannot place a bad order, whichever client calls the tools | Some rules are checked more than once, a few extra queries per order |
+| Hide unsafe dishes in search, mark them in get_menu | The model never sees a tempting unsafe option in search, but a user can still ask why a dish is missing | The menu view is longer, with blocked reasons |
+| Regex filter for injected text in descriptions | Simple, fast, easy to test | Can miss a cleverly worded injection. The confirmation and yes gates are the real defence |
+| Genie chat history in memory | No extra table, fast | A cold start on Vercel forgets an open conversation. Orders and carts are safe in Postgres |
+| Groq with automatic model choice | Free and fast; picks a tool-calling model the key can use | Model quality varies between accounts. `LLM_MODEL` pins one |
+| Extra `update_cart_item` tool | "Make it two" and swaps need a quantity change and removal | One tool beyond the required eight. All required names are kept exactly |
+
+## Required contract
+
+* `POST /api/eval/token` with `{"diet", "allergens", "city", "budget"}` returns `{"token": "..."}`.
+* MCP endpoint `/mcp`, Streamable HTTP, `Authorization: Bearer <token>`.
+* Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`,
+  `cancel_order`, plus `update_cart_item`.
