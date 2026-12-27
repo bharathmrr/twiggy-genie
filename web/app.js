@@ -50,10 +50,7 @@ $("#authForm").onsubmit = async e => {
 };
 
 async function boot() {
-  try {
-    const cities = (await api("/api/cities")).cities;
-    $("#citySel").innerHTML = cities.map(c => `<option>${c}</option>`).join("");
-  } catch {}
+  api("/api/cities").then(r => { $("#citySel").innerHTML = r.cities.map(c => `<option>${c}</option>`).join(""); }).catch(() => {});
   if (!token) { $("#auth").classList.remove("hidden"); $("#app").classList.add("hidden"); return; }
   try {
     const me = await api("/api/me");
