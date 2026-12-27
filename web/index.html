@@ -4,44 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twiggy Genie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div id="floaters" aria-hidden="true"></div>
+
 <header>
   <div class="brand"><span class="logo">T</span> Twiggy <b>Genie</b></div>
   <div id="who"></div>
 </header>
 
-<section id="auth" class="card hidden">
-  <h2>Sign in to Twiggy</h2>
-  <div class="tabs"><button data-tab="login" class="on">Log in</button><button data-tab="signup">Sign up</button></div>
-  <form id="authForm">
-    <input name="email" type="email" placeholder="Email" required>
-    <input name="password" type="password" placeholder="Password, 6+ characters" required minlength="6">
-    <div class="signup-only">
-      <input name="name" placeholder="Name">
-      <input name="address" placeholder="Delivery address">
-      <select name="city" id="citySel"></select>
-      <select name="diet">
-        <option value="veg">Vegetarian</option><option value="jain">Jain</option>
-        <option value="eggetarian">Eggetarian</option><option value="nonveg" selected>Non-vegetarian</option>
-      </select>
-      <input name="allergens" placeholder="Allergens, comma separated: peanut, dairy">
-      <input name="budget" type="number" placeholder="Default budget ₹" value="500">
-    </div>
-    <button type="submit" class="primary">Continue</button>
-    <p id="authErr" class="err"></p>
-  </form>
+<section id="auth" class="hidden">
+  <div class="hero">
+    <div class="plate">🍛</div>
+    <h1>Hungry? Just <span>tell Genie.</span></h1>
+    <p>Chat like you talk to a friend. Genie finds food that fits your diet, allergies, budget and time, shows you the order, and places it only when you say yes.</p>
+    <div class="chips"><span>🌶️ Spicy under ₹300</span><span>⏱️ In 30 minutes</span><span>🥗 Veg and Jain safe</span><span>📦 Live tracking</span></div>
+  </div>
+  <div class="card authbox">
+    <h2>Welcome to Twiggy</h2>
+    <div class="tabs"><button data-tab="login" class="on">Log in</button><button data-tab="signup">Sign up</button></div>
+    <form id="authForm">
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password, 6+ characters" required minlength="6">
+      <div class="signup-only">
+        <input name="name" placeholder="Your name">
+        <input name="address" placeholder="Delivery address">
+        <select name="city" id="citySel"></select>
+        <select name="diet">
+          <option value="veg">Vegetarian</option><option value="jain">Jain</option>
+          <option value="eggetarian">Eggetarian</option><option value="nonveg" selected>Non-vegetarian</option>
+        </select>
+        <input name="allergens" placeholder="Allergens, comma separated: peanut, dairy">
+        <input name="budget" type="number" placeholder="Default budget ₹" value="500">
+      </div>
+      <button type="submit" class="primary">Continue</button>
+      <p id="authErr" class="err"></p>
+    </form>
+  </div>
 </section>
 
 <main id="app" class="hidden">
   <section class="chat">
+    <div class="chathead">
+      <div class="genie">🧞</div>
+      <div><b>Genie</b><small id="genieState">Your food ordering assistant</small></div>
+    </div>
     <div id="log"></div>
     <div class="suggest">
-      <button>Something spicy under ₹300 in 30 minutes, I'm vegetarian</button>
-      <button>My usual</button>
-      <button>Make it two</button>
-      <button>Track my order</button>
+      <button>🌶️ Something spicy under ₹300 in 30 minutes</button>
+      <button>🍛 Paneer biryani under ₹250</button>
+      <button>⭐ My usual</button>
+      <button>✌️ Make it two</button>
+      <button>📦 Track my order</button>
     </div>
     <form id="chatForm">
       <input id="msg" placeholder="Ask Genie, e.g. paneer biryani under ₹250" autocomplete="off">
@@ -50,9 +68,9 @@
     </form>
   </section>
   <aside>
-    <div class="card" id="cartCard"><h3>Cart</h3><div id="cart">Empty</div></div>
-    <div class="card" id="orderCard"><h3>Order</h3><div id="order">No active order</div></div>
-    <div class="card" id="profileCard"><h3>Profile</h3><div id="profile"></div></div>
+    <div class="card" id="cartCard"><h3><span class="ic">🛒</span>Cart</h3><div id="cart"><span class="muted">Empty</span></div></div>
+    <div class="card" id="orderCard"><h3><span class="ic">🛵</span>Order</h3><div id="order"><span class="muted">No active order</span></div></div>
+    <div class="card" id="profileCard"><h3><span class="ic">👤</span>Profile</h3><div id="profile"></div></div>
   </aside>
 </main>
 <script src="/static/app.js"></script>
